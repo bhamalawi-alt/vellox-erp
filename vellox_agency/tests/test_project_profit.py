@@ -47,6 +47,18 @@ def _in_a_fiscal_year(day):
 	return day
 
 
+def _party_types():
+	"""Clean CI sites skip the setup wizard, so the standard Party Types are missing.
+
+	ERPNext v15 now rejects a ledger entry whose Party Type is not a record.
+	"""
+	for party_type, account_type in (("Customer", "Receivable"), ("Supplier", "Payable")):
+		if not frappe.db.exists("Party Type", party_type):
+			frappe.get_doc(
+				{"doctype": "Party Type", "party_type": party_type, "account_type": account_type}
+			).insert(ignore_permissions=True)
+
+
 class _ProfitCase(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -56,6 +68,7 @@ class _ProfitCase(FrappeTestCase):
 		from vellox_agency.setup.roles_rates import setup_delivery_roles
 		from vellox_agency.tests.test_capacity import _employee, setup_calendar_fixtures
 
+		_party_types()
 		setup_calendar_fixtures()
 		setup_delivery_roles()
 		setup_roles_and_permissions()
