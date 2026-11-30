@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Clean-install verification for the vellox_agency app.
 #
-# Proves that a clean Frappe v15 bench can:
+# Proves that a clean Frappe v16 bench can:
 #   1. bench get-app this repository,
 #   2. install ERPNext + vellox_agency on a fresh site,
 #   3. migrate,
@@ -32,7 +32,7 @@ fi
 
 BENCH_CLI="$(command -v bench || true)"
 if [[ -z "$BENCH_CLI" ]]; then
-	BENCH_CLI="$HOME/Library/Python/3.11/bin/bench"
+	BENCH_CLI="$HOME/Library/Python/3.14/bin/bench"
 fi
 BENCH="$BENCH_CLI"
 GET_APP_ARGS=()
@@ -45,8 +45,8 @@ if [[ "${VERIFY_FRESH:-0}" == "1" && -d "$BENCH_DIR" ]]; then
 	rm -rf "$BENCH_DIR"
 fi
 if [[ ! -d "$BENCH_DIR" ]]; then
-	"$BENCH_CLI" init "$BENCH_DIR" --frappe-branch version-15 \
-		--python /usr/local/opt/python@3.11/bin/python3.11 >/dev/null
+	"$BENCH_CLI" init "$BENCH_DIR" --frappe-branch version-16 \
+		--python /usr/local/opt/python@3.14/bin/python3.14 >/dev/null
 fi
 # Start the exact redis instances this bench's config expects (ports may
 # differ from 11000/13000 when other benches are running).
@@ -59,10 +59,10 @@ cd "$BENCH_DIR"
 
 echo "== 2/6 fetch erpnext and hrms, then bench get-app $REPO_URL ${BRANCH:+(branch $BRANCH)} =="
 if [[ ! -d "$BENCH_DIR/apps/erpnext" ]]; then
-	"$BENCH" get-app erpnext --branch version-15 >/dev/null
+	"$BENCH" get-app erpnext --branch version-16 >/dev/null
 fi
 if [[ ! -d "$BENCH_DIR/apps/hrms" ]]; then
-	"$BENCH" get-app hrms --branch version-15 >/dev/null
+	"$BENCH" get-app hrms --branch version-16 >/dev/null
 fi
 REPO_NAME="$(basename "$REPO_URL")"
 REPO_NAME="${REPO_NAME%.git}"

@@ -6,7 +6,7 @@
   (Brand Strategy, Identity, UX, Visual Content, Web Dev, eCommerce, Mobile Apps)
 - **Repository name:** `vellox-erp`
 - **License:** MIT (open source, business-friendly)
-- **Base stack:** Frappe framework + ERPNext (Python 3.11 / MariaDB / Redis / Node)
+- **Base stack:** Frappe framework + ERPNext (Python 3.14 / MariaDB / Redis / Node)
 
 ---
 

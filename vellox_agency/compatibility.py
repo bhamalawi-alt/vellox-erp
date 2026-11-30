@@ -1,10 +1,9 @@
 """Runtime compatibility gate for the vellox_agency app.
 
-Declares the supported Frappe / ERPNext / Frappe HR (hrms) v15 ranges, verified
-against the delivery benches (TESTED_VERSIONS; ERPNext 15.119.1 was verified
-during the 2026-08-14 audit). Frappe HR is required from [P4-102]: staff,
-holidays and leave live there (capacity plan, P4-29). v16 is out of scope for
-this release.
+Declares the supported Frappe / ERPNext / Frappe HR (hrms) v16 ranges, verified
+against the delivery benches (TESTED_VERSIONS). The app moved from v15 to v16 on
+2026-11-30, before go-live; v15 is no longer supported. Frappe HR is required
+from [P4-102]: staff, holidays and leave live there (capacity plan, P4-29).
 """
 
 import frappe
@@ -12,11 +11,11 @@ from frappe.exceptions import ValidationError
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
-FRAPPE_SUPPORTED = ">=15.118.0,<16"
-ERPNEXT_SUPPORTED = ">=15.119.1,<16"
-HRMS_SUPPORTED = ">=15.64.0,<16"
+FRAPPE_SUPPORTED = ">=16.61.0,<17"
+ERPNEXT_SUPPORTED = ">=16.61.0,<17"
+HRMS_SUPPORTED = ">=16.60.0,<17"
 
-TESTED_VERSIONS = {"frappe": "15.125.0", "erpnext": "15.124.3", "hrms": "15.64.7"}
+TESTED_VERSIONS = {"frappe": "16.61.0", "erpnext": "16.61.0", "hrms": "16.60.1"}
 
 _installed_versions: dict[str, str] = {}
 
@@ -38,15 +37,14 @@ def _check(app: str, specifier: str) -> None:
 	if not current:
 		raise ValidationError(
 			f"App '{app}' is required by vellox_agency but is not installed. "
-			f"Install it with: bench get-app {app} --branch version-15, "
+			f"Install it with: bench get-app {app} --branch version-16, "
 			f"then bench --site <site> install-app {app}"
 		)
 	if Version(current) not in SpecifierSet(specifier):
 		raise ValidationError(
 			f"{app} {current} is not supported by vellox_agency. "
 			f"Supported range: {specifier}. "
-			f"Switch with: bench switch-to-branch version-15 {app} && bench update. "
-			f"Frappe/ERPNext v16 support is planned for a future release."
+			f"Switch with: bench switch-to-branch version-16 {app} && bench update."
 		)
 
 

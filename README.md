@@ -52,28 +52,29 @@ They are **not** part of the product; see [docs/PROJECT_PLAN.md](docs/PROJECT_PL
 
 ## Tech stack
 
-- **Frappe** v15 / **ERPNext** v15 / **Frappe HR** (hrms) v15, installed as standard apps
-- Python 3.11, Node 20, MariaDB 10.6, Redis
+- **Frappe** v16 / **ERPNext** v16 / **Frappe HR** (hrms) v16, installed as standard apps
+- Python 3.14, Node 24, MariaDB 10.6 to 11.8, Redis
 - MIT License
 
 ## Supported versions
 
 | App | Supported range | Tested |
 |---|---|---|
-| Frappe | `>=15.118.0,<16` | 15.125.0 |
-| ERPNext | `>=15.119.1,<16` | 15.124.3 |
-| Frappe HR (hrms) | `>=15.64.0,<16` | 15.64.7 |
+| Frappe | `>=16.61.0,<17` | 16.61.0 |
+| ERPNext | `>=16.61.0,<17` | 16.61.0 |
+| Frappe HR (hrms) | `>=16.60.0,<17` | 16.60.1 |
 
-Frappe/ERPNext/Frappe HR **v16 is out of scope.** A compatibility gate runs before every
+The app moved from v15 to **v16** on 2026-11-30, before go-live; **v15 is no
+longer supported.** A compatibility gate runs before every
 migration: unsupported combinations fail with an actionable message instead of
 producing a broken site.
 
 ### Upgrade policy
 
-1. Stay on the `version-15` branch of both upstream apps.
+1. Stay on the `version-16` branch of the upstream apps.
 2. Before upgrading, run `scripts/verify_clean_install.sh` against the target versions.
 3. Upgrade one app at a time (`bench switch-to-branch`, `bench update`) and rerun the app test suite.
-4. v16 support will be delivered as a separate, announced release, never implicitly.
+4. A move to the next major version (v17) is a separate, announced release, never implicit.
 
 ## Getting started
 
@@ -81,12 +82,12 @@ This repository root *is* the installable Frappe app (`vellox_agency`).
 
 ```bash
 # 1. Install Frappe Bench (https://frappeframework.com/docs/user/en/installation)
-bench init frappe-bench --frappe-branch version-15 --python python3.11
+bench init frappe-bench --frappe-branch version-16 --python python3.14
 cd frappe-bench
 
 # 2. Add ERPNext, Frappe HR and this app
-bench get-app erpnext --branch version-15
-bench get-app hrms --branch version-15
+bench get-app erpnext --branch version-16
+bench get-app hrms --branch version-16
 bench get-app https://github.com/bhamalawi-alt/vellox-erp
 bench new-site vellox.localhost --install-app erpnext --install-app hrms --install-app vellox_agency
 
@@ -105,7 +106,7 @@ hrms, migrate first, then install it. The migrate removes the app's old
 prototype `Skill` DocTypes, so Frappe HR's own `Skill` can take their place.
 
 ```bash
-bench get-app hrms --branch version-15
+bench get-app hrms --branch version-16
 bench --site vellox.localhost migrate
 bench --site vellox.localhost install-app hrms
 bench --site vellox.localhost migrate

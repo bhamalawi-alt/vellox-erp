@@ -11,8 +11,8 @@ concurrency:
 
 jobs:
   test:
-    name: Install, migrate, test (Frappe v15)
-    runs-on: ubuntu-22.04
+    name: Install, migrate, test (Frappe v16)
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     services:
@@ -30,16 +30,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.14
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.14"
           cache: pip
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       # Local equivalent: the vellox-mariadb Docker container (see README), started
       # with the same utf8mb4 charset settings.
@@ -60,17 +60,17 @@ jobs:
       - name: Install bench
         run: pip install frappe-bench
 
-      # Local equivalent: bench init frappe-bench --frappe-branch version-15
+      # Local equivalent: bench init frappe-bench --frappe-branch version-16
       - name: Init bench
         run: |
-          bench init frappe-bench --frappe-branch version-15 --python python3.11
+          bench init frappe-bench --frappe-branch version-16 --python python3.14
           echo "$(pwd)/frappe-bench" >> "$GITHUB_PATH"
 
       - name: Fetch ERPNext and Frappe HR, and install this app from source
         working-directory: frappe-bench
         run: |
-          bench get-app erpnext --branch version-15
-          bench get-app hrms --branch version-15
+          bench get-app erpnext --branch version-16
+          bench get-app hrms --branch version-16
           bench get-app "$GITHUB_WORKSPACE"
 
       # Local equivalent: the bench redis instances started alongside `bench start`

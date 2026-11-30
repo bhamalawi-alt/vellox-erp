@@ -13,9 +13,9 @@ class TestRuntimeCompatibility(FrappeTestCase):
 
 		from vellox_agency import compatibility
 
-		fake = {"frappe": "16.0.1", "erpnext": "15.119.3"}
+		fake = {"frappe": "15.128.0", "erpnext": "16.61.0"}
 		with mock.patch.dict(compatibility._installed_versions, fake):
-			with self.assertRaisesRegex(frappe.exceptions.ValidationError, r"version-15"):
+			with self.assertRaisesRegex(frappe.exceptions.ValidationError, r"version-16"):
 				compatibility.validate_runtime_compatibility()
 
 	def test_erpnext_below_supported_floor_is_rejected(self):
@@ -23,9 +23,9 @@ class TestRuntimeCompatibility(FrappeTestCase):
 
 		from vellox_agency import compatibility
 
-		fake = {"frappe": "15.118.0", "erpnext": "15.100.0"}
+		fake = {"frappe": "16.61.0", "erpnext": "16.20.0"}
 		with mock.patch.dict(compatibility._installed_versions, fake):
-			with self.assertRaisesRegex(frappe.exceptions.ValidationError, r"15\.119\.1"):
+			with self.assertRaisesRegex(frappe.exceptions.ValidationError, r"16\.61\.0"):
 				compatibility.validate_runtime_compatibility()
 
 	def _fake(self, **versions):
@@ -33,7 +33,7 @@ class TestRuntimeCompatibility(FrappeTestCase):
 
 		from vellox_agency import compatibility
 
-		base = {"frappe": "15.125.0", "erpnext": "15.124.3", "hrms": compatibility.TESTED_VERSIONS["hrms"]}
+		base = dict(compatibility.TESTED_VERSIONS)
 		return mock.patch.dict(compatibility._installed_versions, {**base, **versions})
 
 	def test_frappe_hr_is_required(self):
@@ -49,7 +49,7 @@ class TestRuntimeCompatibility(FrappeTestCase):
 	def test_frappe_hr_outside_the_supported_range_is_rejected(self):
 		from vellox_agency import compatibility
 
-		for version in ("16.0.0", "14.20.0"):
+		for version in ("17.0.0", "15.64.10"):
 			with self.subTest(version=version), self._fake(hrms=version):
 				with self.assertRaisesRegex(frappe.exceptions.ValidationError, "hrms"):
 					compatibility.validate_runtime_compatibility()
