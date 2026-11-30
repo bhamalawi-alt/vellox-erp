@@ -334,10 +334,14 @@ class TestReviewFindings(_GuardCase):
 				),
 				"[]",
 			),
-			"validate_link": lambda: api_guard.validate_link(
+			"validate_link": lambda: api_guard.validate_link_and_fetch(
 				"Project", "PROJ-0001", json.dumps(["percent_complete + total_costing_amount as x"])
 			),
-			"map": lambda: api_guard.get_coords("Project", hidden, "coordinates"),
+			"validate_link filters": lambda: api_guard.validate_link_and_fetch("Project", "PROJ-0001", filters=hidden),
+			"validate_link searchfield": lambda: api_guard.validate_link_and_fetch(
+				"Project", "PROJ-0001", searchfield="total_costing_amount"
+			),
+			"export count": lambda: api_guard.get_export_count("Project", hidden),
 			"goal chart": lambda: api_guard.get_monthly_goal_graph_data(
 				"t",
 				"Project",
@@ -568,6 +572,6 @@ class TestThirdReview(_GuardCase):
 				api_guard.get_list(
 					"Project", fields=["name"], order_by="ifnull(TOTAL_COSTING_AMOUNT, 0) desc"
 				)
-			self.assertIsInstance(
-				api_guard.get_list("Project", fields=["name"], order_by="ifnull(modified, 0) desc"), list
-			)
+			# Frappe v16 itself refuses any formula in a sort, hidden field or not.
+			with self.assertRaises(frappe.ValidationError):
+				api_guard.get_list("Project", fields=["name"], order_by="ifnull(modified, 0) desc")
