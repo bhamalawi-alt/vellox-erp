@@ -72,7 +72,9 @@ class TestCommercialFoundation(FrappeTestCase):
 				warehouse="",
 				rate=expected_rate,
 				currency="EGP" if rate_key == "egp" else "USD",
-				conversion_rate=1,
-				do_not_submit=True,
+				do_not_save=True,
 			)
+			# ERPNext v16's make_quotation no longer takes conversion_rate
+			quotation.conversion_rate = 1
+			quotation.insert()
 			self.assertEqual(quotation.items[0].rate, expected_rate)
