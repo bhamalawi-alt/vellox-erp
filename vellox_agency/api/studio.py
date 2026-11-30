@@ -56,6 +56,11 @@ def _today():
 	return getdate(nowdate())
 
 
+def _day(value) -> str | None:
+	"""A date for the app. Task dates are date-and-time in v16; the app works in days."""
+	return str(getdate(value)) if value else None
+
+
 def _is_late(task) -> bool:
 	return bool(task.get("due")) and task.get("status") not in OPEN and getdate(task["due"]) < _today()
 
@@ -205,7 +210,7 @@ def _card(task, people, steps=None, comments=None) -> dict:
 		"column": _column(task),
 		"stage": task.get("stage"),
 		"role": task.get("role"),
-		"due": task.get("due"),
+		"due": _day(task.get("due")),
 		"late": _is_late(task),
 		"milestone": cint(task.get("is_milestone")),
 		"priority": task.get("priority"),
@@ -244,6 +249,12 @@ def _comment_counts(tasks: list[str]) -> dict[str, int]:
 			pluck="reference_name",
 		)
 	)
+
+
+def _member_row(user: str) -> dict:
+	# ERPNext emails new members a link to the full ERP's project form; people
+	# added here work in Vellox Studio, and its My work screen lists the project.
+	return {"user": user, "welcome_email_sent": 1}
 
 
 def _member_users(project_doc) -> list[str]:
@@ -648,7 +659,7 @@ def set_assignees(name: str, users) -> dict:
 		missing = [u for u in wanted - current if u not in _member_users(project)]
 		if missing and _can("Project", "write", project):
 			for user in missing:
-				project.append("users", {"user": user})
+				project.append("users", _member_row(user))
 			project.save()
 	for user in current - wanted:
 		assign_to.remove("Task", name, user)
@@ -812,7 +823,7 @@ def _set_projects(user: str, wanted: list[str]) -> None:
 			doc = frappe.get_doc("Project", name)
 			members = _member_users(doc)
 			if name in wanted and user not in members:
-				doc.append("users", {"user": user})
+				doc.append("users", _member_row(user))
 				doc.save()
 			elif name not in wanted and user in members:
 				doc.set("users", [row for row in doc.users if row.user != user])
@@ -855,6 +866,8 @@ def add_person(
 			"last_name": last or None,
 			"user_type": "System User",
 			"send_welcome_email": cint(send_invite),
+			# Signing in opens Vellox Studio (hooks.add_to_apps_screen), not the full ERP.
+			"default_app": "vellox_studio",
 		}
 	)
 	user.flags.no_welcome_mail = not cint(send_invite)
