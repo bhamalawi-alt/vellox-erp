@@ -67,6 +67,8 @@ doc_events["DocShare"] = {"validate": "vellox_agency.security.validate_share_wit
 doc_events["ToDo"] = {"validate": "vellox_agency.security.validate_todo_within_access"}
 
 doc_events["Task"] = {
+	# The Vellox board column and the Task status stay in step (studio.py).
+	"before_validate": "vellox_agency.studio.sync_column_and_status",
 	"on_update": "vellox_agency.project_phase.sync_project_phase",
 	"after_delete": "vellox_agency.project_phase.sync_project_phase",
 }

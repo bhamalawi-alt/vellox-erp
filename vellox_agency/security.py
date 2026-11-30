@@ -504,6 +504,7 @@ def apply_baseline() -> None:
 	from vellox_agency.setup.people import setup_people_fields
 	from vellox_agency.setup.practice_templates import setup_practice_templates
 	from vellox_agency.setup.roles_rates import setup_delivery_roles
+	from vellox_agency.studio import setup_studio_fields
 
 	setup_offer_builder()
 	setup_commercial_foundation()
@@ -515,6 +516,7 @@ def apply_baseline() -> None:
 	setup_change_request_doctype()
 	setup_delivery_fields()
 	setup_practice_templates()
+	setup_studio_fields()
 	setup_people_fields()
 	setup_quotation_estimate_fields()
 	setup_labour_cost_field()
