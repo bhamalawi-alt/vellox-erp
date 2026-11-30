@@ -27,7 +27,7 @@ def _holiday_list():
 
 
 def _employee(name, **kw):
-	return frappe.get_doc(
+	employee = frappe.get_doc(
 		{
 			"doctype": "Employee",
 			"first_name": name,
@@ -36,10 +36,24 @@ def _employee(name, **kw):
 			"date_of_joining": "2025-01-01",
 			"company": "_Test Company",
 			"status": "Active",
-			"holiday_list": _holiday_list(),
 			**kw,
 		}
 	).insert(ignore_permissions=True)
+	_assign_holiday_list(employee.name)
+	return employee
+
+
+def _assign_holiday_list(employee):
+	"""Frappe HR v16 links an Employee to its Holiday List through a dated assignment."""
+	frappe.get_doc(
+		{
+			"doctype": "Holiday List Assignment",
+			"applicable_for": "Employee",
+			"assigned_to": employee,
+			"holiday_list": _holiday_list(),
+			"from_date": "2026-01-01",
+		}
+	).insert(ignore_permissions=True).submit()
 
 
 def setup_calendar_fixtures():

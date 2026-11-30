@@ -81,6 +81,21 @@ def _bootstrap_erpnext_test_fixtures():
 		).insert(ignore_permissions=True)
 		frappe.db.commit()
 
+	# Frappe v16 needs a default outgoing account to queue any mail (ERPNext's
+	# project welcome email, assignment notices); SMTP is not contacted in tests.
+	if not frappe.db.exists("Email Account", {"default_outgoing": 1}):
+		frappe.get_doc(
+			{
+				"doctype": "Email Account",
+				"email_account_name": "_Test Vellox Outgoing",
+				"email_id": "notify-sender@example.com",
+				"enable_outgoing": 1,
+				"default_outgoing": 1,
+				"smtp_server": "smtp.example.com",
+			}
+		).insert(ignore_permissions=True)
+		frappe.db.commit()
+
 	if not frappe.db.exists("Price List", "_Test Vellox Selling"):
 		frappe.get_doc(
 			{

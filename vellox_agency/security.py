@@ -237,10 +237,12 @@ def _member_projects(user: str) -> set[str]:
 	)
 
 
-def job_access_permission(doc, ptype=None, user=None, **kwargs) -> bool | None:
+def job_access_permission(doc, ptype=None, user=None, **kwargs) -> bool:
 	"""has_permission hook: refuse what the user's jobs do not allow; otherwise stay silent.
 
-	Returns None (not True) when allowing, so other apps' hooks still decide.
+	Returns True when allowing. A controller hook can only take rights away, so
+	True grants nothing the user's roles lack, and other apps' hooks still
+	decide. Frappe v16 reads None as a refusal.
 	"""
 	user = user or frappe.session.user
 	level = access_level(doc.doctype, user)
@@ -254,7 +256,7 @@ def job_access_permission(doc, ptype=None, user=None, **kwargs) -> bool | None:
 		return False
 	if ptype == "delete" and doc.doctype in DELETE_GOVERNED_DOCTYPES and not _may_delete(doc, user):
 		return False
-	return None
+	return True
 
 
 def sees_customer_money(user: str | None = None) -> bool:
