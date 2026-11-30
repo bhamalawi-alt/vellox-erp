@@ -136,10 +136,12 @@ class TestProjectPhase(_GapsCase):
 
 		source = create_project_from_template("Vellox — Web Development")["project"]
 		target = self._project()
-		task = frappe.get_doc("Task", self._tasks_in(source, "Discovery")[0])
+		discovery = self._tasks_in(source, "Discovery")
+		self._complete(discovery[:-1])  # tasks run in order, so finish the earlier ones first
+		task = frappe.get_doc("Task", discovery[-1])
 		task.project = target.name
 		task.save(ignore_permissions=True)
-		self.assertEqual(self._phase(source), "Build")  # its only Discovery task left
+		self.assertEqual(self._phase(source), "Build")  # its last open Discovery task left
 		self.assertEqual(self._phase(target.name), "Discovery")
 
 	def test_a_project_without_phased_tasks_keeps_its_typed_phase(self):

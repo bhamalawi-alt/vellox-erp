@@ -53,7 +53,7 @@ class TestDeliveryRoles(_RatesCase):
 	def test_every_practice_step_role_is_a_designation_and_a_rate_type(self):
 		from vellox_agency.setup.practice_templates import PRACTICE_TEMPLATES
 
-		roles = {step[4] for steps in PRACTICE_TEMPLATES.values() for step in steps}
+		roles = {step[5] for steps in PRACTICE_TEMPLATES.values() for step in steps}
 		self.assertIn("Developer", roles)
 		for role in roles:
 			with self.subTest(role=role):

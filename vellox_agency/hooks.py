@@ -67,6 +67,8 @@ doc_events["DocShare"] = {"validate": "vellox_agency.security.validate_share_wit
 doc_events["ToDo"] = {"validate": "vellox_agency.security.validate_todo_within_access"}
 
 doc_events["Task"] = {
+	# The Vellox board column and the Task status stay in step (studio.py).
+	"before_validate": "vellox_agency.studio.sync_column_and_status",
 	"on_update": "vellox_agency.project_phase.sync_project_phase",
 	"after_delete": "vellox_agency.project_phase.sync_project_phase",
 }
@@ -167,16 +169,17 @@ JOB_ACCESS_DOCTYPES = (
 for _doctype in JOB_ACCESS_DOCTYPES:
 	has_permission[_doctype] = "vellox_agency.security.job_access_permission"
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "vellox_agency",
-# 		"logo": "/assets/vellox_agency/logo.png",
-# 		"title": "Vellox Agency",
-# 		"route": "/vellox_agency",
-# 		"has_permission": "vellox_agency.api.permission.has_app_permission"
-# 	}
-# ]
+# The Vellox Studio app (studio.py): one page at /vellox that routes itself.
+website_route_rules = [{"from_route": "/vellox/<path:app_path>", "to_route": "vellox"}]
+
+add_to_apps_screen = [
+	{
+		"name": "vellox_studio",
+		"logo": "/assets/vellox_agency/vellox/logo.svg",
+		"title": "Vellox Studio",
+		"route": "/vellox",
+	}
+]
 
 # Includes in <head>
 # ------------------

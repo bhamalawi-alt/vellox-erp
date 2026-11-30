@@ -19,13 +19,39 @@ class TestPracticeTemplates(FrappeTestCase):
 		_bootstrap_erpnext_test_fixtures()
 		setup_practice_templates()
 
-	def test_seven_templates_exist_with_ordered_steps(self):
-		self.assertEqual(len(PRACTICE_TEMPLATES), 7)
+	def test_eight_templates_exist_with_ordered_steps(self):
+		self.assertEqual(len(PRACTICE_TEMPLATES), 8)
 		for template_name, steps in PRACTICE_TEMPLATES.items():
 			self.assertTrue(frappe.db.exists("Project Template", template_name))
 			rows = get_steps(template_name)
 			self.assertEqual(len(rows), len(steps), template_name)
 			self.assertEqual(rows[0]["subject"], steps[0][0])
+
+	def test_each_service_follows_its_four_website_stages(self):
+		from vellox_agency.setup.practice_templates import SERVICE_STAGES
+
+		self.assertEqual(
+			SERVICE_STAGES["Vellox — ERP Consulting & Implementation"],
+			("Discover", "Configure & Build", "Migrate & Go Live", "Support & Improve"),
+		)
+		for template_name, stages in SERVICE_STAGES.items():
+			rows = get_steps(template_name)
+			with self.subTest(template=template_name):
+				self.assertEqual(len(stages), 4)
+				# stages appear in website order, and each ends in exactly one milestone
+				self.assertEqual(list(dict.fromkeys(r["stage"] for r in rows)), list(stages))
+				for stage in stages:
+					in_stage = [r for r in rows if r["stage"] == stage]
+					self.assertEqual([r["is_milestone"] for r in in_stage][-1], 1)
+					self.assertEqual(sum(r["is_milestone"] for r in in_stage), 1)
+
+	def test_project_tasks_carry_their_stage(self):
+		from vellox_agency.acceptance import create_project_from_template
+
+		template_name = "Vellox — Brand Identity"
+		project = create_project_from_template(template_name)["project"]
+		stages = frappe.get_all("Task", filters={"project": project}, pluck="custom_vellox_stage", order_by="creation asc")
+		self.assertEqual(list(dict.fromkeys(stages)), ["Exploration", "Refinement", "System Design", "Brand Book"])
 
 	def test_catalogue_items_link_to_their_template(self):
 		from vellox_agency.setup.commercial import PRACTICES
@@ -56,7 +82,7 @@ class TestPracticeTemplates(FrappeTestCase):
 
 		# mutate the TEMPLATE after project creation
 		tpl = frappe.get_doc("Project Template", template_name)
-		tpl.set("custom_vellox_steps", [{"subject": "Mutated step", "phase": "Discovery", "is_milestone": 0, "depends_on_step": 0, "default_role": "", "est_days": 1}])
+		tpl.set("custom_vellox_steps", [{"subject": "Mutated step", "stage": "Discovery", "phase": "Discovery", "is_milestone": 0, "depends_on_step": 0, "default_role": "", "est_days": 1}])
 		tpl.flags.ignore_permissions = True
 		tpl.flags.ignore_mandatory = True
 		frappe.flags.in_patch = True

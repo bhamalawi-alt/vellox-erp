@@ -20,8 +20,8 @@ class TestCommercialFoundation(FrappeTestCase):
 		_bootstrap_erpnext_test_fixtures()
 		setup_commercial_foundation()
 
-	def test_seven_practices_exist_as_non_stock_service_items(self):
-		self.assertEqual(len(PRACTICES), 7)
+	def test_eight_website_services_exist_as_non_stock_service_items(self):
+		self.assertEqual(len(PRACTICES), 8)
 		for practice in PRACTICES:
 			item = frappe.get_doc("Item", practice["item_code"])
 			self.assertEqual(item.is_stock_item, 0)
