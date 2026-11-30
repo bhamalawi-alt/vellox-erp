@@ -26,6 +26,8 @@ SELF_SCOPED_REPORTS = frozenset({"Vellox Team Capacity"})
 
 MONEY_REPORTS = frozenset(
 	{
+		# ERPNext v16 merged the two v15 billing summaries into this one
+		"Timesheet Billing Summary",
 		"Project Billing Summary",
 		"Employee Billing Summary",
 		"Project Profitability",

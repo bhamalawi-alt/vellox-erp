@@ -169,6 +169,8 @@ class TestEstimateMargin(FrappeTestCase):
 
 	def test_the_quote_totals_are_never_touched(self):
 		quote = _quote(do_not_save=True)
+		# The rate save would look up (1:1 in the fixtures); ERPNext v16 checks it before totals.
+		quote.conversion_rate = 1
 		quote.calculate_taxes_and_totals()
 		financials = (quote.net_total, quote.grand_total, quote.items[0].rate)
 		quote.custom_vellox_estimate_hours = json.dumps([{"role": ROLE_A, "hours": 20}])
