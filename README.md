@@ -27,7 +27,7 @@ standard ERPNext records.
 | **Projects** | **Create Project** from a submitted quote; its tasks come from the seven practice templates (ordered steps, milestones, dependencies, default roles). A project can also be created from a template through the API. A quote's expected margin is frozen on the project. Projects have Health (managers only), Phase (follows the tasks), Project Manager and Risks, with change history | Project, Task, Project Template |
 | **Deliverables** | Status, immutable versions (enforced on save), review rounds, a revision allowance (when it is used up, the Agency Manager gets an alert) and a client-visible flag that limits what client users see. The status order and the revision-allowance block are not yet enforced on the form ([P3-146]) | `Deliverable` (+ version and review-round tables) |
 | **Change requests** | Moving a request from Under Review to Approved needs a Project Manager, or the Agency Manager when the price changes; approval moves the project end date by the schedule impact; a price change needs a submitted amendment quote before the request is marked Implemented. A request saved straight as Approved still skips these checks ([P3-146]) | `Vellox Change Request` |
-| **Team capacity** | Staff and freelancers (Frappe HR Employees) have daily hours, a utilization target (75%) and seniority; available hours come from the Holiday List and approved leave. People are booked on projects for hours a week; the *Vellox Team Capacity* report shows available, booked, free and overbooked hours per Monday-to-Sunday week (a part-week booking counts its share of working days), plus a separate *likely* line by role from open deals. Overbooking warns but does not block. The same report shows billable hours and utilization % (submitted timesheet hours on projects not marked *Internal Project* ÷ available hours). Team members see only their own capacity; Sales sees only the likely line (*Vellox Likely Demand* report) | Employee, Holiday List, Leave Application, `Vellox Resource Allocation` |
+| **Team capacity** | Staff and freelancers (Frappe HR Employees) have daily hours, a utilization target (75%) and seniority; available hours come from the Holiday List assigned to them or their company (Frappe HR's Holiday List Assignment) and approved leave. People are booked on projects for hours a week; the *Vellox Team Capacity* report shows available, booked, free and overbooked hours per Monday-to-Sunday week (a part-week booking counts its share of working days), plus a separate *likely* line by role from open deals. Overbooking warns but does not block. The same report shows billable hours and utilization % (submitted timesheet hours on projects not marked *Internal Project* ÷ available hours). Team members see only their own capacity; Sales sees only the likely line (*Vellox Likely Demand* report) | Employee, Holiday List Assignment, Leave Application, `Vellox Resource Allocation` |
 | **Project profit** | Per project, in USD at each document's date: contract value (the quote plus the amendment quotes of Approved or Implemented change requests, and of Closed ones that were implemented first), budget (the quotes' estimates), actual cost (submitted timesheets, vendor Purchase Invoices, approved Expense Claims), remaining cost (open tasks' *Remaining Hours*, which only Project Managers, Operations and the Agency Manager change, × the assignee's cost rate, plus vendor cost still to come), forecast final cost, expected margin and drift from the quoted margin, with a Green / Amber / Red signal (amber: margin under 25% or more than 10 points below the quote; red: under 10% or forecast over the price). The *Vellox Project Profit* report shows the amounts to Finance and the Agency Manager only; Project Managers (their own projects) and Operations see budget used %, margin drift and the colour. A daily job also stores those three on each open project, where Operations, Finance and the Agency Manager read them. Rates come from the site's Currency Exchange records; a project without a rate shows a note | Project, Task, Timesheet, Purchase Invoice, Expense Claim |
 | **Alerts** | Email notifications for: inquiry acknowledgement (to the prospect), quote approved by hand (to its creator), project created (to its PM), deliverable sent to client review, client decision, Change Request decision (project team), revision allowance used up | Notification |
 | **Access by job** | Role profiles for Sales, Project Manager, Team Member, Finance, Operations and Agency Manager. Each job sees only what it needs (invoices, payments, orders and accounts, plus cost rates and the cost, billing and margin amounts on projects, tasks and timesheets, stay with Finance and the Agency Manager), team members see only their projects, and sharing or assigning cannot give anyone more than their job allows. A quote's estimate panel (hours with rates, vendor cost, estimated margin) is hidden from Project Managers. Through the API, requests that filter on, sort by or calculate with a field the person cannot read are refused, and every route that sends a document back returns only readable fields | Role Profile, permission hooks |
@@ -52,28 +52,29 @@ They are **not** part of the product; see [docs/PROJECT_PLAN.md](docs/PROJECT_PL
 
 ## Tech stack
 
-- **Frappe** v15 / **ERPNext** v15 / **Frappe HR** (hrms) v15, installed as standard apps
-- Python 3.11, Node 20, MariaDB 10.6, Redis
+- **Frappe** v16 / **ERPNext** v16 / **Frappe HR** (hrms) v16, installed as standard apps
+- Python 3.14, Node 24, MariaDB 10.6 to 11.8, Redis
 - MIT License
 
 ## Supported versions
 
 | App | Supported range | Tested |
 |---|---|---|
-| Frappe | `>=15.118.0,<16` | 15.125.0 |
-| ERPNext | `>=15.119.1,<16` | 15.124.3 |
-| Frappe HR (hrms) | `>=15.64.0,<16` | 15.64.7 |
+| Frappe | `>=16.61.0,<17` | 16.61.0 |
+| ERPNext | `>=16.61.0,<17` | 16.61.0 |
+| Frappe HR (hrms) | `>=16.60.0,<17` | 16.60.1 |
 
-Frappe/ERPNext/Frappe HR **v16 is out of scope.** A compatibility gate runs before every
+The app moved from v15 to **v16** on 2026-11-30, before go-live; **v15 is no
+longer supported.** A compatibility gate runs before every
 migration: unsupported combinations fail with an actionable message instead of
 producing a broken site.
 
 ### Upgrade policy
 
-1. Stay on the `version-15` branch of both upstream apps.
+1. Stay on the `version-16` branch of the upstream apps.
 2. Before upgrading, run `scripts/verify_clean_install.sh` against the target versions.
 3. Upgrade one app at a time (`bench switch-to-branch`, `bench update`) and rerun the app test suite.
-4. v16 support will be delivered as a separate, announced release, never implicitly.
+4. A move to the next major version (v17) is a separate, announced release, never implicit.
 
 ## Getting started
 
@@ -81,12 +82,12 @@ This repository root *is* the installable Frappe app (`vellox_agency`).
 
 ```bash
 # 1. Install Frappe Bench (https://frappeframework.com/docs/user/en/installation)
-bench init frappe-bench --frappe-branch version-15 --python python3.11
+bench init frappe-bench --frappe-branch version-16 --python python3.14
 cd frappe-bench
 
 # 2. Add ERPNext, Frappe HR and this app
-bench get-app erpnext --branch version-15
-bench get-app hrms --branch version-15
+bench get-app erpnext --branch version-16
+bench get-app hrms --branch version-16
 bench get-app https://github.com/bhamalawi-alt/vellox-erp
 bench new-site vellox.localhost --install-app erpnext --install-app hrms --install-app vellox_agency
 
@@ -105,7 +106,7 @@ hrms, migrate first, then install it. The migrate removes the app's old
 prototype `Skill` DocTypes, so Frappe HR's own `Skill` can take their place.
 
 ```bash
-bench get-app hrms --branch version-15
+bench get-app hrms --branch version-16
 bench --site vellox.localhost migrate
 bench --site vellox.localhost install-app hrms
 bench --site vellox.localhost migrate

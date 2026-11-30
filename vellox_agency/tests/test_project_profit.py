@@ -372,7 +372,8 @@ class TestProfitOnProjects(_ProfitCase):
 				"posting_date": _in_a_fiscal_year("2026-10-20"),
 				"set_posting_time": 1,
 				"supplier": supplier,
-				"currency": "USD",
+				# the company's own currency: Creditors - _TC is INR under ERPNext v16's test company
+				"currency": frappe.get_cached_value("Company", "_Test Company", "default_currency"),
 				"credit_to": "Creditors - _TC",
 				"items": [
 					{

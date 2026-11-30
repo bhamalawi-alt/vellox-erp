@@ -44,16 +44,42 @@ def _ensure_uom() -> None:
 		)
 
 
+ROOT_ITEM_GROUP = "All Item Groups"
+
+
+def _ensure_root_item_group() -> str:
+	"""The group tree's root, created when the setup wizard has not run yet.
+
+	ERPNext v16 creates "All Item Groups" in the setup wizard, not on install,
+	so a fresh site has no root until then. Without one, the Vellox group would
+	become a root that is not a group, and nothing else could be filed under it.
+	"""
+	root = frappe.db.get_value(
+		"Item Group", {"is_group": 1, "parent_item_group": ("in", ("", None))}, "name"
+	)
+	if root:
+		return root
+	frappe.get_doc(
+		{"doctype": "Item Group", "item_group_name": ROOT_ITEM_GROUP, "is_group": 1, "parent_item_group": ""}
+	).insert(ignore_permissions=True)
+	return ROOT_ITEM_GROUP
+
+
 def _ensure_service_item_group() -> None:
+	root = _ensure_root_item_group()
 	if frappe.db.exists("Item Group", SERVICES_ITEM_GROUP):
+		if not frappe.db.get_value("Item Group", SERVICES_ITEM_GROUP, "parent_item_group"):
+			# repair a site where the Vellox group was made the root (v16, before this fix)
+			doc = frappe.get_doc("Item Group", SERVICES_ITEM_GROUP)
+			doc.parent_item_group = root
+			doc.save(ignore_permissions=True)
 		return
-	parent = "All Item Groups" if frappe.db.exists("Item Group", "All Item Groups") else None
 	frappe.get_doc(
 		{
 			"doctype": "Item Group",
 			"item_group_name": SERVICES_ITEM_GROUP,
 			"is_group": 0,
-			"parent_item_group": parent,
+			"parent_item_group": root,
 		}
 	).insert(ignore_permissions=True)
 

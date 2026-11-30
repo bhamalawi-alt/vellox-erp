@@ -428,19 +428,31 @@ def _filter_response_docs() -> None:
 
 
 @frappe.whitelist()
-def validate_link(doctype, docname, fields=None):
+def validate_link_and_fetch(doctype, docname, fields_to_fetch=None, query=None, filters=None, **search_args):
+	"""Frappe v16's link check (it replaced frappe.client.validate_link).
+
+	It runs search_widget and get_value as plain functions, past these overrides,
+	so the guard checks the fetched fields, the filters, the search field and
+	the named query here.
+	"""
 	from frappe import client
 
-	refuse_hidden_fields(doctype, fields, only_formulas=True)
-	return client.validate_link(doctype, docname, fields)
+	search_args["query"] = query
+	_route_query_through_guard(search_args, doctype)
+	refuse_hidden_fields(doctype, fields_to_fetch, only_formulas=True)
+	refuse_hidden_filters(doctype, filters)
+	searchfield = search_args.get("searchfield")
+	refuse_hidden_fields(doctype, [searchfield] if searchfield else None)
+	return client.validate_link_and_fetch(doctype, docname, fields_to_fetch, filters=filters, **search_args)
 
 
 @frappe.whitelist()
-def get_coords(doctype, filters, type):
-	from frappe.geo import utils
+def get_export_count(doctype, filters=None):
+	"""Data Import's export count: a count over caller-chosen filters."""
+	from frappe.core.doctype.data_import import data_import
 
 	refuse_hidden_filters(doctype, filters)
-	return utils.get_coords(doctype, filters, type)
+	return data_import.get_export_count(doctype, filters)
 
 
 @frappe.whitelist()
@@ -711,6 +723,20 @@ DOCTYPE_PARAMS = {
 }
 _FIXED_TABLE = "reads its own fixed tables, none with Vellox-hidden fields"
 REVIEWED_METHODS: dict[str, str] = {
+	# Reviewed for Frappe/ERPNext v16 (2026-11-30)
+	"erpnext.stock.dashboard_chart_source.stock_value_by_item_group.stock_value_by_item_group.get": (
+		"reads only the company filter key, then its own fixed stock tables"
+	),
+	"frappe.automation_engine.api.get_param_options": (
+		"automation config permission first; calls only fixed, schema-declared option resolvers"
+	),
+	"frappe.desk.doctype.global_search_settings.global_search_settings.update_global_search_fields": (
+		"System Manager only; changes search settings, returns no records"
+	),
+	"frappe.desk.form.grid_import.get_column_map": "maps spreadsheet headers to writable child fields; reads no records",
+	"frappe.desk.form.grid_import.validate_rows": (
+		"checks pasted rows against writable child fields; returns warnings, not stored records"
+	),
 	"erpnext.accounts.dashboard_chart_source.account_balance_timeline.account_balance_timeline.get": _FIXED_TABLE,
 	"erpnext.stock.dashboard_chart_source.warehouse_wise_stock_value.warehouse_wise_stock_value.get": _FIXED_TABLE,
 	"erpnext.stock.doctype.pick_list.pick_list.get_pending_work_orders": _FIXED_TABLE,

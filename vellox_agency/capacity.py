@@ -1,8 +1,8 @@
 """Available hours per person (capacity plan section 3, [P4-30]).
 
-working days    = days - holidays (the Employee's Holiday List, else the
-                  Company's) - approved leave, only between the joining and
-                  relieving dates
+working days    = days - holidays (the Holiday List assigned to the Employee,
+                  else to its Company, on Frappe HR's Holiday List Assignment)
+                  - approved leave, only between the joining and relieving dates
 available hours = working days x daily hours
 target hours    = available hours x utilization target / 100
 
@@ -73,12 +73,15 @@ def _person(employee: str) -> frappe._dict:
 
 
 def _holidays(employee: str, start, end) -> set:
-	holiday_list = get_holiday_list_for_employee(employee, raise_exception=False)
+	# Frappe HR v16 assigns Holiday Lists by date; take the one in force when the range starts.
+	holiday_list = get_holiday_list_for_employee(employee, raise_exception=False, as_on=start)
 	# Raised, not frappe.throw: callers that catch it (the report, the booking
 	# warning) must not leave a red error message behind.
 	if not holiday_list:
 		raise frappe.ValidationError(
-			_("Set a Holiday List on Employee {0} or its Company to plan their capacity.").format(employee)
+			_(
+				"Assign a Holiday List to Employee {0} or its Company (Holiday List Assignment) to plan their capacity."
+			).format(employee)
 		)
 	covers = frappe.db.get_value("Holiday List", holiday_list, ["from_date", "to_date"], as_dict=True)
 	if getdate(start) < getdate(covers.from_date) or getdate(end) > getdate(covers.to_date):

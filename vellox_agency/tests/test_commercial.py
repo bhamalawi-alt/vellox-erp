@@ -27,6 +27,12 @@ class TestCommercialFoundation(FrappeTestCase):
 			self.assertEqual(item.is_stock_item, 0)
 			self.assertEqual(item.item_group, "Vellox Services")
 
+	def test_vellox_group_sits_under_a_group_root(self):
+		# ERPNext v16 makes the root group in the setup wizard, not on install.
+		parent = frappe.db.get_value("Item Group", "Vellox Services", "parent_item_group")
+		self.assertTrue(parent)
+		self.assertEqual(frappe.db.get_value("Item Group", parent, "is_group"), 1)
+
 	def test_dual_currency_price_lists_and_item_prices(self):
 		for price_list, currency in (
 			(EGP_PRICE_LIST, "EGP"),
@@ -66,7 +72,9 @@ class TestCommercialFoundation(FrappeTestCase):
 				warehouse="",
 				rate=expected_rate,
 				currency="EGP" if rate_key == "egp" else "USD",
-				conversion_rate=1,
-				do_not_submit=True,
+				do_not_save=True,
 			)
+			# ERPNext v16's make_quotation no longer takes conversion_rate
+			quotation.conversion_rate = 1
+			quotation.insert()
 			self.assertEqual(quotation.items[0].rate, expected_rate)

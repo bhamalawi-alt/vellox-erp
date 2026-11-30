@@ -145,7 +145,7 @@ class TestMoneyRoutes(_RatesCase):
 	def test_billing_and_profit_reports_are_for_finance(self):
 		from vellox_agency.report_guard import can_run_report
 
-		for report in ("Project Billing Summary", "Employee Billing Summary", "Project Profitability", "Project wise Stock Tracking"):
+		for report in ("Timesheet Billing Summary", "Project Profitability", "Project wise Stock Tracking"):
 			with self.subTest(report=report):
 				self.assertFalse(can_run_report(report, PM))
 				self.assertTrue(can_run_report(report, FINANCE))
@@ -159,7 +159,7 @@ class TestMoneyRoutes(_RatesCase):
 				"doctype": "Report",
 				"report_name": f"_Test PBS Copy {frappe.generate_hash(length=6)}",
 				"report_type": "Custom Report",
-				"reference_report": "Project Billing Summary",
+				"reference_report": "Timesheet Billing Summary",
 				"ref_doctype": "Timesheet",
 				"module": "Vellox Agency",
 				"is_standard": "No",

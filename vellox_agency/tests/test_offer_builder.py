@@ -81,6 +81,48 @@ def _bootstrap_erpnext_test_fixtures():
 		).insert(ignore_permissions=True)
 		frappe.db.commit()
 
+	# Frappe v16 needs a default outgoing account to queue any mail (ERPNext's
+	# project welcome email, assignment notices); SMTP is not contacted in tests.
+	if not frappe.db.exists("Email Account", {"default_outgoing": 1}):
+		frappe.get_doc(
+			{
+				"doctype": "Email Account",
+				"email_account_name": "_Test Vellox Outgoing",
+				"email_id": "notify-sender@example.com",
+				"enable_outgoing": 1,
+				"default_outgoing": 1,
+				"smtp_server": "smtp.example.com",
+			}
+		).insert(ignore_permissions=True)
+		frappe.db.commit()
+
+	# ERPNext v16's test bootstrap turns this on, which would file a test
+	# quote's custom rate as the item's list price and make the next quote of
+	# that item look heavily discounted.
+	frappe.db.set_single_value("Stock Settings", "auto_insert_price_list_rate_if_missing", 0)
+	frappe.db.commit()
+
+	# ERPNext v16's own test bootstrap creates _Test Company as an Indian, INR
+	# company before this runs; under v15 these tests ran with a USD company.
+	# A 1:1 rate, dated well before any test date, keeps the worked examples'
+	# figures; tests that need a real rate add a later record of their own.
+	for from_currency, to_currency in (("USD", "INR"), ("INR", "USD")):
+		if not frappe.db.exists(
+			"Currency Exchange", {"from_currency": from_currency, "to_currency": to_currency, "date": "2000-01-01"}
+		):
+			frappe.get_doc(
+				{
+					"doctype": "Currency Exchange",
+					"date": "2000-01-01",
+					"from_currency": from_currency,
+					"to_currency": to_currency,
+					"exchange_rate": 1,
+					"for_buying": 1,
+					"for_selling": 1,
+				}
+			).insert(ignore_permissions=True)
+			frappe.db.commit()
+
 	if not frappe.db.exists("Price List", "_Test Vellox Selling"):
 		frappe.get_doc(
 			{

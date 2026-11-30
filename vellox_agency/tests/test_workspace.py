@@ -89,7 +89,7 @@ class TestVelloxAgencyWorkspace(FrappeTestCase):
 		self.assertEqual(frappe.db.get_value("Workspace", "Vellox Agency", "module"), "Vellox Agency Projects")
 
 	def test_agency_users_can_open_the_menu(self):
-		from frappe.desk.desktop import get_desktop_page, get_workspace_sidebar_items
+		from frappe.desk.desktop import get_desktop_page, get_workspaces
 
 		for role in ("Agency Staff", "Agency Manager"):
 			user = f"workspace-{role.lower().replace(' ', '-')}@example.com"
@@ -99,7 +99,7 @@ class TestVelloxAgencyWorkspace(FrappeTestCase):
 				doc.add_roles(role)
 			frappe.clear_cache(user=user)
 			with self.subTest(role=role), self.set_user(user):
-				pages = [p["name"] for p in get_workspace_sidebar_items()["pages"]]
+				pages = [p["name"] for p in get_workspaces()["pages"]]  # v16 name for the sidebar list
 				self.assertIn("Vellox Agency", pages)
 				page = get_desktop_page(json.dumps({"name": "Vellox Agency", "title": "Vellox Agency"}))
 				shown = [link["label"] for card in page["cards"]["items"] for link in card["links"]]
