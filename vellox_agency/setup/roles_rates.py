@@ -49,7 +49,7 @@ WRITABLE_BY_MONEY_ROLES = {"Activity Type"}  # Finance sets the default rates
 
 
 def delivery_roles() -> list[str]:
-	return sorted({step[4] for steps in PRACTICE_TEMPLATES.values() for step in steps})
+	return sorted({step[5] for steps in PRACTICE_TEMPLATES.values() for step in steps})
 
 
 def setup_delivery_roles() -> None:

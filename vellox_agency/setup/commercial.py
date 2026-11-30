@@ -1,7 +1,7 @@
 """Vellox commercial and accounting foundation.
 
-Creates, idempotently, the service catalogue for the seven published
-Vellox practices plus EGP/USD selling price lists with Item Prices.
+Creates, idempotently, the service catalogue for the eight services on
+velloxstudio.com plus EGP/USD selling price lists with Item Prices.
 
 Prices are PLACEHOLDER defaults owned by Vellox finance — they exist so a
 Quotation can price every service in both currencies out of the box.
@@ -23,6 +23,7 @@ PRACTICES = [
 	{"item_code": "VEL-WEB-Web Development", "egp": 200000, "usd": 4165},
 	{"item_code": "VEL-ECO-eCommerce", "egp": 220000, "usd": 4580},
 	{"item_code": "VEL-APP-Web and Mobile Applications", "egp": 260000, "usd": 5415},
+	{"item_code": "VEL-ERP-ERP Consulting & Implementation", "egp": 300000, "usd": 6250},
 ]
 
 DEFAULT_UOM = "Unit"

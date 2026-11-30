@@ -207,11 +207,11 @@ class TestLikelyDemand(_BookingCase):
 			_make_qualified_lead().name, expected_closing="2026-11-09", items=[{"item_code": item, "qty": 1, "rate": 1000}]
 		)
 		opp.db_set("custom_vellox_probability", 60)
-		# Web Development: Developer 30 of 45 template days -> 240 h x 60 % over 9 weeks = 16 h a week.
-		demand = likely_demand(WEEK, 10)
-		self.assertAlmostEqual(demand["Developer"][0]["likely_hours"], 16, places=2)
-		self.assertAlmostEqual(demand["Developer"][8]["likely_hours"], 16, places=2)
-		self.assertAlmostEqual(demand["Developer"][9]["likely_hours"], 0, places=2)
+		# Web Development: Developer 33 of 49 template days -> 264 h x 60 % over 10 weeks = 15.84 h a week.
+		demand = likely_demand(WEEK, 11)
+		self.assertAlmostEqual(demand["Developer"][0]["likely_hours"], 15.84, places=2)
+		self.assertAlmostEqual(demand["Developer"][9]["likely_hours"], 15.84, places=2)
+		self.assertAlmostEqual(demand["Developer"][10]["likely_hours"], 0, places=2)
 
 	def test_steps_without_a_role_count_as_unassigned(self):
 		from vellox_agency.capacity import likely_demand

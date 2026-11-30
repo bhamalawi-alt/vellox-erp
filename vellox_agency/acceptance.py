@@ -123,6 +123,8 @@ def _create_step_tasks(project, steps: list[dict], prefix: str = "") -> list[str
 			task.custom_vellox_default_role = step["default_role"]
 		if step.get("phase"):
 			task.custom_vellox_phase = step["phase"]
+		if step.get("stage"):
+			task.custom_vellox_stage = step["stage"]
 		dep = cint(step.get("depends_on_step"))
 		if dep and dep in step_to_task:
 			task.append("depends_on", {"task": step_to_task[dep]})
